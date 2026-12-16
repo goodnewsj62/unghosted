@@ -1,0 +1,13 @@
+roles: [backend, full-stack]
+skills: [Python, TypeScript, PostgreSQL]
+seniority: [mid, senior]            # junior, mid, senior, staff, principal, manager
+engagement: [contract, full-time]   # preferred first
+target_regions: [Europe, United Kingdom, Canada]
+budget:                             # monthly LLM spend in USD, all providers combined
+  target_usd: 10
+  hard_limit_usd: 20
+  pause_writing_at: 0.8             # pause briefs and drafts at 80% of the hard limit
+limits:
+  max_posting_age_days: 45
+  new_matches_per_day: 20
+  new_contacts_per_day: 10

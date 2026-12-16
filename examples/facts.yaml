@@ -1,0 +1,5 @@
+# Made-up person. True statements only: these fill in application forms.
+country: Portugal
+timezone: Europe/Lisbon
+minimum_rate_usd_hour: 40   # private, never shown to employers
+target_rate_usd_hour: 60    # the rate to quote

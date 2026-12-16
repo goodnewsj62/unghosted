@@ -1,0 +1,20 @@
+# Personal data: everything in private/ is ignored except its README.
+/private/*
+!/private/README.md
+
+# Keys
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+dist/
+
+# Other
+node_modules/
+.DS_Store

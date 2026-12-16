@@ -1,0 +1,15 @@
+is_example: true   # delete this line once the details below are yours
+
+# Made-up person. Drafts may only claim what is written here.
+name: Alex Example
+email: alex@example.com
+links:
+  portfolio: https://example.com
+summary: Full-stack engineer who builds internal tools.
+experience:
+  - company: Example Ltd
+    title: Senior Engineer
+    start: 2022-03
+    end: 2026-01
+    achievements:
+      - Cut report generation from 10 minutes to 40 seconds.

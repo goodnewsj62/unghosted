@@ -1,0 +1,7 @@
+is_example: true   # delete this line once the list below is yours
+
+# The board is the company's name in its job page address:
+#   job-boards.greenhouse.io/<board>, jobs.lever.co/<board>, jobs.ashbyhq.com/<board>
+companies:
+  - {name: Example Ltd, source: greenhouse, board: example}
+  - {name: Sample GmbH, source: lever, board: sample}
