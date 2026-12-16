@@ -11,7 +11,7 @@ Git ignores everything in this folder except this README. Run `uv run unghosted 
 | `answers/` | Application answers you approved | No |
 | `writing-samples/` | Messages and cover letters in your own voice | No |
 | `cv/` | CV files | No |
-| `data/` | Database backups, email data and caches | Created for you |
+| `data/` | Database, email data and caches | Created for you |
 | `logs/` | Run logs and saved LLM calls | Created for you |
 | `browser/` | Browser session and screenshots | Created for you |
 
