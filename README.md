@@ -39,4 +39,4 @@ One repo with a Python backend and, later, a React frontend. See [docs/architect
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Released under the [MIT licence](LICENSE).
+Current progress is in [STATUS.md](STATUS.md). See [CONTRIBUTING.md](CONTRIBUTING.md). Released under the [MIT licence](LICENSE).
