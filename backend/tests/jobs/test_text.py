@@ -1,4 +1,4 @@
-from unghosted.jobs import html_to_text
+from unghosted.modules.jobs.text import html_to_text
 
 
 def test_html_to_text():

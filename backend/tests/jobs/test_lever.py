@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 import httpx
 import pytest
 
-from unghosted.sources import lever
+from unghosted.modules.jobs.sources import lever
 
 FULL = {
     "id": "abc-123",

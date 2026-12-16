@@ -2,7 +2,7 @@
 
 import httpx
 
-from ..jobs import Job
+from ....core.shared.types import Job
 
 API = "https://api.lever.co/v0/postings"
 

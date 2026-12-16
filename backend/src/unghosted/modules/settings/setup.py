@@ -1,9 +1,7 @@
-"""Command line: `unghosted setup` and `unghosted check`."""
+"""Create a user's private files and check that they are ready."""
 
-import argparse
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 import yaml
@@ -133,18 +131,3 @@ def check(root: Path) -> int:
     if not problems:
         print("Your files are ready.")
     return 1 if problems else 0
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser(prog="unghosted")
-    parser.add_argument("command", choices=["setup", "check"])
-    args = parser.parse_args()
-    root = Path.cwd()
-    if not (root / "examples" / "settings.yaml").exists():
-        print("Run this from the unghosted project folder.", file=sys.stderr)
-        return 2
-    try:
-        return setup(root) if args.command == "setup" else check(root)
-    except (KeyboardInterrupt, EOFError):
-        print("\nStopped. Files already saved are kept.", file=sys.stderr)
-        return 130

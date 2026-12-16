@@ -1,8 +1,10 @@
 # 1. Write the Lever fetcher
 
-You write `parse` and `fetch` in `src/unghosted/sources/lever.py`. Aim for about 40 lines. The Greenhouse and Ashby fetchers will follow the pattern you set.
+You write `parse` and `fetch` in `backend/src/unghosted/modules/jobs/sources/lever.py`. Aim for about 40 lines. The Greenhouse and Ashby fetchers will follow the pattern you set.
 
 **What it teaches:** turning messy outside data into one trusted format. Every later step, including the agents, depends on it.
+
+Run every command below from the `backend/` folder.
 
 ## See the real data
 
@@ -10,15 +12,15 @@ Open <https://api.lever.co/v0/postings/superside?mode=json> in a browser. Lever 
 
 ## Step 1: `parse`
 
-Takes a list of dictionaries and returns a list of `Job`. The `Job` format is in `src/unghosted/jobs.py`.
+Takes a list of dictionaries and returns a list of `Job`. The `Job` format is in `core/shared/types.py`.
 
 ```sh
-uv run pytest tests/test_lever.py -k "not fetch"
+uv run pytest tests/jobs/test_lever.py -k "not fetch"
 ```
 
 Things to work out:
 - Lever's docs do not list `createdAt`, but the data has it. It is a large number. What unit is it in?
-- Requirements are not in `descriptionPlain`. Where are they? `html_to_text` in `jobs.py` will help.
+- Requirements are not in `descriptionPlain`. Where are they? `html_to_text` in `modules/jobs/text.py` will help.
 - Some fields are optional. What does your code do when one is missing?
 
 Read if stuck:
@@ -31,7 +33,7 @@ Read if stuck:
 Downloads the postings with the `client` it is given, then calls `parse`. An error response must raise, not return an empty list. Otherwise a broken board looks like a company with no jobs.
 
 ```sh
-uv run pytest tests/test_lever.py
+uv run pytest tests/jobs/test_lever.py
 ```
 
 Read if stuck:
@@ -43,7 +45,7 @@ Read if stuck:
 ```sh
 uv run python -c "
 import httpx
-from unghosted.sources import lever
+from unghosted.modules.jobs.sources import lever
 with httpx.Client(timeout=30) as client:
     for job in lever.fetch(client, 'superside'):
         print(job.posted_at.date(), job.title, job.locations)
