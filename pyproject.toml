@@ -5,7 +5,12 @@ description = "Find contract roles, reach the right people and track every appli
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
-dependencies = ["pydantic>=2.9", "pyyaml>=6", "tzdata"]
+dependencies = [
+    "httpx>=0.28",
+    "pydantic>=2.9",
+    "pyyaml>=6",
+    "tzdata",
+]
 
 [project.scripts]
 unghosted = "unghosted.cli:main"
