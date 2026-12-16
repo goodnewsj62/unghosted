@@ -3,10 +3,10 @@ from pathlib import Path
 
 import pytest
 
-from unghosted import cli
-from unghosted.config import Facts, Settings, load
+from unghosted.cli import find_root
+from unghosted.modules.settings import Facts, Settings, check, load, setup
 
-REPO = Path(__file__).parent.parent
+REPO = Path(__file__).parents[3]
 FACTS = ["Portugal", "Europe/Lisbon", "", ""]
 SETTINGS = ["backend", "Python, Go", "mid, senior", "", "Europe", "", ""]
 
@@ -25,7 +25,7 @@ def type_in(monkeypatch, answers):
 
 def test_setup_saves_answers(root, monkeypatch):
     type_in(monkeypatch, FACTS + SETTINGS)
-    assert cli.setup(root) == 0
+    assert setup(root) == 0
     assert load(Facts, root / "private/facts.yaml").minimum_rate_usd_hour is None
     settings = load(Settings, root / "private/settings.yaml")
     assert settings.skills == ["Python", "Go"]
@@ -35,26 +35,32 @@ def test_setup_saves_answers(root, monkeypatch):
 
 def test_setup_asks_again_after_a_bad_answer(root, monkeypatch):
     type_in(monkeypatch, ["Portugal", "Nowhere", "", ""] + FACTS + SETTINGS)
-    cli.setup(root)
+    setup(root)
     assert load(Facts, root / "private/facts.yaml").timezone == "Europe/Lisbon"
 
 
 def test_setup_keeps_existing_files(root, monkeypatch):
     type_in(monkeypatch, FACTS + SETTINGS)
-    cli.setup(root)
+    setup(root)
     (root / ".env").write_text("MINE=1")
     (root / "private/profile.yaml").write_text("name: Me")
     type_in(monkeypatch, [])
-    cli.setup(root)
+    setup(root)
     assert (root / ".env").read_text() == "MINE=1"
     assert (root / "private/profile.yaml").read_text() == "name: Me"
 
 
 def test_check_rejects_made_up_details_until_replaced(root, monkeypatch, capsys):
     type_in(monkeypatch, FACTS + SETTINGS)
-    cli.setup(root)
-    assert cli.check(root) == 1
+    setup(root)
+    assert check(root) == 1
     assert "made-up" in capsys.readouterr().out
     (root / "private/profile.yaml").write_text("name: Me")
     (root / "private/companies.yaml").write_text("companies: []")
-    assert cli.check(root) == 0
+    assert check(root) == 0
+
+
+def test_project_folder_is_found_from_a_subfolder(root, tmp_path_factory):
+    (root / "backend").mkdir()
+    assert find_root(root / "backend") == root
+    assert find_root(tmp_path_factory.mktemp("elsewhere")) is None

@@ -3,9 +3,9 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from unghosted.config import Budget, Facts, Settings, load, save
+from unghosted.modules.settings import Budget, Facts, Settings, load, save
 
-EXAMPLES = Path(__file__).parent.parent / "examples"
+EXAMPLES = Path(__file__).parents[3] / "examples"
 
 
 def test_examples_are_valid():
