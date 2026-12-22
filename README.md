@@ -22,7 +22,7 @@ You need [uv](https://docs.astral.sh/uv/) and Git.
 
 ```sh
 git clone <your fork>
-cd unghosted
+cd unghosted/backend
 uv run unghosted setup   # asks a few questions and creates your files
 uv run unghosted check   # tells you what is missing
 ```
@@ -33,6 +33,10 @@ Setup can be run again safely. It never overwrites your files. To change an answ
 
 Personal files live in `private/` and API keys in `.env`. Git ignores both, and setup turns on a check that blocks them from commits. See [`private/README.md`](private/README.md) for what each file does, and [`examples/`](examples) for made-up versions.
 
+## How it is built
+
+One repo with a Python backend and, later, a React frontend. See [docs/architecture.md](docs/architecture.md).
+
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Released under the [MIT licence](LICENSE).
+Current progress is in [STATUS.md](STATUS.md). See [CONTRIBUTING.md](CONTRIBUTING.md). Released under the [MIT licence](LICENSE).

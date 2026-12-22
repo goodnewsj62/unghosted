@@ -1,6 +1,6 @@
 # Your private files
 
-Git ignores everything in this folder except this README. Run `uv run unghosted setup` to create the files.
+Git ignores everything in this folder except this README. In `backend/`, run `uv run unghosted setup` to create the files.
 
 | File or folder | What it holds | Required |
 |---|---|---|
