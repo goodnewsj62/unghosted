@@ -1,23 +1,20 @@
 # Where we are
 
-*Updated 16 December 2026. A two-minute read for picking the work back up. The full plan is kept elsewhere.*
+*Updated 23 December 2026. A two-minute read for picking the work back up. The full plan is kept elsewhere.*
 
 **In one line:** the project is set up, and the next job is to write the code that downloads jobs from Lever.
 
 ## Do this next
 
-**1. Merge the new folder layout.**
-Open [pull request 1](https://github.com/goodnewsj62/unghosted/pull/1), look it over and press **Merge**. If it already says "Merged", go to step 2.
-
-**2. Open the branch with your coding task.**
-A branch is a separate copy of the code to work on. Yours is called `phase-1-lever`. It has an unfinished file for you to complete and tests that tell you when it is right. From the project folder:
+**1. Open the branch with your coding task.**
+A branch is a separate copy of the code to work on. Yours is called `phase-1-lever`. If you have already switched, run `git pull` instead to get this update. It has an unfinished file for you to complete and tests that tell you when it is right. From the project folder:
 
 ```sh
 git fetch
 git switch phase-1-lever
 ```
 
-**3. Write the Lever fetcher.**
+**2. Write the Lever fetcher.**
 Lever is a service that companies use to post jobs. You write two small functions, about 40 lines in total:
 
 - `parse` turns Lever's data into our own job format.
@@ -32,7 +29,7 @@ uv run pytest tests/jobs/test_lever.py
 
 Ten tests fail at first. That is expected. You are finished when they all pass.
 
-**4. Tell Claude "I finished the Lever fetcher".**
+**3. Tell Claude "I finished the Lever fetcher".**
 Claude reviews it, then builds the same thing for Greenhouse and Ashby.
 
 ## Also waiting on you
@@ -41,7 +38,7 @@ Claude reviews it, then builds the same thing for Greenhouse and Ashby.
 
 ## Done last time
 
-- Published the project on GitHub, with a check that blocks private files.
+- Merged the new folder layout (pull request 1).
 - Split the code into `backend/` and `frontend/`, with the backend grouped by module.
 - Chose 48 companies to watch and confirmed that their job feeds work.
 - Added the first Claude skills and agents.
