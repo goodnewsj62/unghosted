@@ -32,7 +32,9 @@ Start `change-reviewer` in that worktree. Give it the path and the builder's sum
 
 Send the "must fix" items to the same builder, and nothing else. Do not add your own opinions. Then review again.
 
-After three rounds without a go, stop. Tell the user what is still open and what the two agents disagree on.
+A round is one full pass: the builder works, then the reviewer reviews. The first build and its review are round 1. Each time you send fixes to the builder and the reviewer checks again, that is the next round.
+
+If round 3 ends without a go, stop. Tell the user what is still open and what the two agents disagree on.
 
 ## 5. Commit and open the pull request
 
