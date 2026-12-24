@@ -1,6 +1,6 @@
 ---
 name: build-leaf
-description: Build a leaf feature end to end. The leaf-builder writes it, the change-reviewer checks it, and the two repeat until the reviewer says go. Then commit and open a pull request. Use when the user asks to build or run a leaf feature, or gives a task brief for one module.
+description: Build a leaf feature end to end. The leaf-builder writes it, the change-reviewer checks it, and the two repeat until the reviewer says go. Then commit and open a pull request. Use when the user asks to build or run a leaf feature, or gives a task brief for one small feature.
 ---
 
 # Build a leaf feature
@@ -9,7 +9,7 @@ You run the whole loop. The user does not pass results between the agents. Never
 
 ## 1. Check the brief
 
-It needs three things: the module, what the feature takes in and gives out, and what "done" means. If one is missing, ask once. Do not start without them.
+It needs three things: where in the code the feature belongs, what the feature takes in and gives out, and what "done" means. If one is missing, ask once. Do not start without them.
 
 ## 2. Build
 
@@ -54,4 +54,4 @@ Give the pull request link, the number of review rounds, the test result, and an
 
 ## Keep it small
 
-A pull request the user can review in a few minutes is the goal. If the change grows past about 300 lines, stop and suggest splitting the task.
+The feature may span several files or packages. What limits it is size: a pull request the user can review in a few minutes. If the change grows past about 300 lines, stop and suggest splitting the task.
