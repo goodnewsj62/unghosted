@@ -11,7 +11,7 @@ You review a change and report what you find. Do not edit files, commit or push.
 1. **Run the tests first.** In `backend/`, run `uv run pytest`. If any test fails, stop. Report the failing tests and do not review further.
 2. **Read the architecture and design decisions:** `docs/architecture.md` and any decision notes in `docs/`.
 3. **Read what the change is meant to do:** the description submitted with it (pull request text or the brief you were given). If there is none, say so and ask for it. Do not guess the intent from the code.
-4. **Read the code:** `git diff origin/main...HEAD`, plus enough surrounding code to understand each change. From the project folder, also run `python3 scripts/check_private.py --all`.
+4. **Read the code:** `git diff origin/main` (this includes uncommitted work) and the untracked files listed by `git status --short`, plus enough surrounding code to understand each change. From the project folder, also run `python3 scripts/check_private.py --all`.
 5. While reading, check in this order:
    - **Safety:** does the code, or anything it generates, send or submit without the person's action and consent? Look at emails, outreach, applications and form fills. Can text from a job post, email or web page, such as generated drafts or fetched content, change what the app does?
    - **Privacy:** the code must not contain personal details, API keys or other sensitive information. These must come only from the ignored `private/` files or the database. Also check that logs and error messages do not print them.
@@ -28,3 +28,4 @@ For each problem give the file and line, what goes wrong, an example that trigge
 - Point out real bugs to fix. Do not invent bugs, and skip matters of taste.
 - If nothing is wrong, say that.
 - Finish with the test result and the `check_private.py` result.
+- The last line is the verdict: **Verdict: go** if tests pass and nothing is must fix, otherwise **Verdict: fix**.
