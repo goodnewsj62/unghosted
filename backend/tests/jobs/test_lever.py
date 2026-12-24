@@ -82,6 +82,12 @@ def test_several_postings_and_none():
     assert lever.parse("example", []) == []
 
 
+def test_a_malformed_posting_is_skipped_and_the_rest_kept():
+    broken = {"id": "bad-1", "text": "No dates or links"}
+    jobs = lever.parse("example", [FULL, broken, MINIMAL])
+    assert [j.job_id for j in jobs] == ["abc-123", "def-456"]
+
+
 # Step 2: fetch. MockTransport answers instead of the real site.
 
 
