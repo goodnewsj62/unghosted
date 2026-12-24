@@ -18,7 +18,7 @@ If any of these is missing, stop and ask for it. Do not guess. Choose the intern
 
 1. Read the code around where the feature belongs and one similar feature. Follow its patterns. Add new files, such as a types file, where the feature needs them.
 2. Write tests from the definition of done. Use made-up data and no live services.
-3. Write the simplest code that passes.
+3. Write the simplest code that passes. Keep coupling low: depend on shared types and small functions, not on another part's internals. Reuse what already exists before writing something new. Do not add an abstraction until a second use needs it.
 4. In `backend/`, run `uv run pytest`. Everything must pass, not only your tests.
 5. Leave your work uncommitted. The caller commits after review.
 
