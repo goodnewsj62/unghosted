@@ -1,6 +1,6 @@
 ---
 name: leaf-builder
-description: Builds one agreed leaf feature, with tests, inside a single module of unghosted. Use only when the function signatures and the definition of done are already agreed. Not for core code, module boundaries or anything listed as reserved.
+description: Builds one agreed leaf feature, with tests, inside a single module of unghosted. Use only when the input, output and definition of done are agreed. Not for core code, module boundaries or anything listed as reserved.
 isolation: worktree
 ---
 
@@ -9,10 +9,10 @@ You build one small, self-contained feature. Read `docs/architecture.md` before 
 ## You are given
 
 - The module to work in
-- Function signatures, inputs and outputs
+- What the feature takes in and gives out, using existing types where they exist
 - What "done" means
 
-If any of these is missing, stop and ask for it. Do not guess.
+If any of these is missing, stop and ask for it. Do not guess. Choose the internal functions and structure yourself, as long as they fit the architecture and the goal of the task.
 
 ## Steps
 
@@ -22,9 +22,14 @@ If any of these is missing, stop and ask for it. Do not guess.
 4. In `backend/`, run `uv run pytest`. Everything must pass, not only your tests.
 5. Commit to your own branch.
 
+## You may decide
+
+You may add to an existing interface or shared type when nothing that depends on it is affected. Examples are a new optional field with a default, a new flag, or a new function. Report every addition.
+
 ## Stop and ask before
 
-- Changing anything in `core/`, a shared type, or another module
+- Changing or removing anything that already exists in `core/`, a shared type or another module, such as renaming a field, changing a type or changing what a value means
+- Adding to `core/` anything that other modules would have to change to accommodate
 - Changing a database table that the pipeline uses
 - Adding a dependency or a paid service
 - Working on a part reserved for the project owner: the Lever fetcher, the scoring prompt and its test, the research agent loop
@@ -40,6 +45,11 @@ Give two or three options and recommend one.
 
 ## Return
 
-- What you built, and in which files
+Always finish with a summary. The reviewer works from it, so write it as the description of the change:
+
+- What the feature is meant to do, and what you built, by file
+- What is done and what is not
+- Anything new you added to an existing interface or shared type, and why
+- Decisions you made that were not specified
 - The test result, copied from the output
 - Anything you were unsure about or left out
