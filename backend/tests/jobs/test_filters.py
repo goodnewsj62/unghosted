@@ -153,3 +153,11 @@ def test_filter_jobs_keeps_order_and_does_not_mutate_input():
     assert len(jobs) == 4
     assert jobs == before
     assert result is not jobs
+
+
+def test_naive_now_is_refused_even_when_no_age_rule_applies():
+    naive = datetime(2026, 6, 30, 12, 0)
+    with pytest.raises(ValueError, match="timezone-aware"):
+        reject_reason(make(), Criteria(), naive)
+    with pytest.raises(ValueError, match="timezone-aware"):
+        filter_jobs([make()], Criteria(max_age_days=30), naive)

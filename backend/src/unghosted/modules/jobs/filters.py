@@ -46,7 +46,13 @@ def _engagement_type(raw: str) -> str | None:
 
 def reject_reason(job: Job, criteria: Criteria, now: datetime) -> str | None:
     """Return why the job should be dropped ("title", "engagement", "location",
-    "age"), or None to keep it. Rules run in that order."""
+    "age"), or None to keep it. Rules run in that order.
+
+    ``now`` must be timezone-aware, like ``Job.posted_at``. A naive one is
+    refused at once, so the mistake shows even on days no job is old enough
+    to reach the age rule."""
+    if now.tzinfo is None:
+        raise ValueError("now must be timezone-aware, for example datetime.now(timezone.utc)")
     if criteria.roles and not _title_matches(job.title, criteria.roles):
         return "title"
 
