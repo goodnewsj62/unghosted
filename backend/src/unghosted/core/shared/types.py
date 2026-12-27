@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, field_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 
 
 class Pay(BaseModel):
@@ -30,6 +30,9 @@ class Job(BaseModel):
     description: str  # plain text, including requirements
     url: str
     apply_url: str
+    # Ids of other postings merged into this one (never its own id), in the
+    # order they were first seen. Empty when nothing was merged.
+    merged_ids: list[str] = Field(default_factory=list)
 
     @field_validator("posted_at")
     @classmethod

@@ -79,3 +79,31 @@ def test_input_not_mutated():
     dedupe(jobs)
     assert jobs == before
     assert jobs[0].locations == ["Tokyo"]
+
+
+def test_merged_ids_lists_the_other_jobs_never_its_own():
+    result = dedupe([make("1", ["Tokyo"]), make("2", ["Bangalore"]), make("3", ["Sydney"])])[0]
+    assert result.job_id == "1"
+    assert result.merged_ids == ["2", "3"]
+
+
+def test_job_that_was_not_merged_has_no_merged_ids():
+    assert dedupe([make("1")])[0].merged_ids == []
+
+
+def test_same_id_seen_twice_is_not_listed_as_merged():
+    result = dedupe([make("1"), make("1")])[0]
+    assert result.merged_ids == []
+
+
+def test_earlier_merges_are_kept_when_merged_again():
+    earlier = make("1", merged_ids=["8", "9"])
+    later = make("2", merged_ids=["9", "10"])
+    result = dedupe([earlier, later])[0]
+    assert result.merged_ids == ["8", "9", "2", "10"]
+
+
+def test_merged_ids_do_not_change_the_input():
+    first = make("1", merged_ids=["8"])
+    dedupe([first, make("2")])
+    assert first.merged_ids == ["8"]
