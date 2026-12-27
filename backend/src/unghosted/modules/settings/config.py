@@ -49,6 +49,12 @@ class Settings(Strict):
     target_regions: list[Text] = Field(min_length=1)
     budget: Budget
     limits: Limits = Field(default_factory=Limits)
+    # Relative to the project folder; an absolute path also works.
+    database_path: Text = "private/data/unghosted.db"
+
+    def database_file(self, root: Path) -> Path:
+        """Where the database file lives. `root` is the project folder."""
+        return root / self.database_path
 
 
 class Facts(Strict):
