@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
 class LeverList(BaseModel):
@@ -83,3 +83,20 @@ class AshbyPosting(BaseModel):
     description_html: str = Field("", alias="descriptionHtml")
     description_plain: str = Field("", alias="descriptionPlain")
     compensation: AshbyCompensation | None = None
+
+
+class GreenhouseLocation(BaseModel):
+    name: str = ""  # e.g. "San Francisco, CA | New York City, NY"
+
+
+class GreenhousePosting(BaseModel):
+    """One job from boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    id: int
+    title: str
+    absolute_url: str
+    location: GreenhouseLocation = Field(default_factory=GreenhouseLocation)
+    first_published: AwareDatetime | None = None  # ISO 8601 with offset, e.g. -05:00
+    content: str = ""  # HTML, escaped once (&lt;p&gt;)
