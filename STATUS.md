@@ -1,8 +1,8 @@
 # Where we are
 
-*Updated 24 December 2026. A two-minute read for picking the work back up. The full plan is kept elsewhere.*
+*Updated 27 December 2026. A two-minute read for picking the work back up. The full plan is kept elsewhere.*
 
-**In one line:** the Lever job fetcher is written and merged. Next is the same fetcher for Greenhouse and Ashby, the other two job services.
+**In one line:** the job-finding parts are all built and merged: fetchers for Lever, Greenhouse and Ashby, a step that merges repeated postings, and filters. Next is the core, which saves jobs and runs it daily. That part is yours.
 
 ## Do this next
 
@@ -16,29 +16,28 @@ cd backend
 uv run pytest
 ```
 
-All 32 tests should pass. If they do, you are ready.
+All 170 tests should pass. If they do, you are ready.
 
-**2. Build the Greenhouse fetcher with the new workflow.**
-In Claude, run `/build-leaf` and describe the task: take a Greenhouse company board and return a list of jobs in the shared job format, following the pattern of `backend/src/unghosted/modules/jobs/sources/lever.py`. Claude's builder writes it, a second agent reviews it, and they repeat up to three times. Then a pull request is opened for you to review and merge.
+**2. Read the guide for the core.**
+Open `docs/learning/02-core-storage-and-pipeline.md`. It lists five tasks in order: a database (storage), saving jobs without saving repeats, turning your settings into filter rules, the step that finds new jobs, and the worker that runs it daily. It gives hints, not code.
 
-**3. Do the same for Ashby.**
-Same command, same pattern. Ashby is the third and last job service.
-
-**4. Then remove duplicate jobs.**
-Some job postings are repeated once per city with different ids. No duplicates showed up on the two Lever boards checked, so first check which service has them. Then write one shared step that merges jobs with the same company, title and description.
+**3. Write task 1, storage.**
+It depends on nothing else. You know it works when a test saves one job and reads back an equal one. Ask Claude to review it. The guide also raises three small decisions: where the database file lives, how to read `companies.yaml`, and who turns "full-time" into the "Full Time" some boards use.
 
 ## Also waiting on you
 
-- Copy your latest profile draft over `private/profile.yaml`. The two files currently differ. Then run `uv run unghosted check` in `backend/`.
+- Copy your latest profile draft over `private/profile.yaml`. The two files still differ. Then run `uv run unghosted check` in `backend/`.
+- Before the scoring phase: rate 20 past jobs good or bad fit, with a reason, and add Claude and OpenAI keys (with spending limits) to `.env`. Either do these or teach Claude how, before scoring starts.
 
 ## Done last time
 
-- Wrote and merged the Lever fetcher (pull request 3).
-- Added the `/build-leaf` workflow: one agent builds, another reviews, and a pull request opens when the reviewer approves (pull request 5).
-- Tightened the builder and reviewer agents.
-- Found why pushes were rejected: GitHub does not accept new commits on a branch that already exists. Push each piece of work as a new branch name, then open a pull request.
+- Built the Greenhouse and Ashby fetchers. All three boards now give jobs in the same format.
+- Added a step that merges one job posted once per city, and records which postings it merged.
+- Added filters for title, engagement, location and age. A job is dropped only when it clearly does not fit.
+- Wrote the plan for fetching Greenhouse pay later (`docs/decisions/greenhouse-pay-backfill.md`) and the guide for the core.
 
 ## Good to know
 
-- Very few company job boards list contract roles: 5 out of about 890 matching jobs. Contacting companies directly will matter more than applying.
-- How the code is organised: [docs/architecture.md](docs/architecture.md).
+- Greenhouse's job list has no pay, so its jobs show none until the later pay step exists. Lever and Ashby include pay.
+- The location filter is simple text matching plus a table of countries and cities. It keeps a job it cannot judge, and `location_unclear` tells you which ones those were.
+- Old branches on GitHub can be deleted there.
