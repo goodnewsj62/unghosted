@@ -3,9 +3,16 @@
 A job is dropped only on positive evidence of a mismatch. Missing or unknown
 data (no engagement, no locations, no posted date) keeps the job.
 
-Known limit: locations are matched as plain substrings, so a city is not mapped
-to its country. The pipeline should put both countries and cities in
-``Criteria.regions``.
+Locations: a criteria region matches a location as plain text, or, when it
+names a world region ("Europe", "EMEA", "APAC"), any place the table in
+``regions.py`` puts in that region. A job is dropped only when every part of
+every location is a known place and none fits, and every criteria entry is known
+to the table. A wanted country matches its aliases and its cities. A part or a
+criteria entry the table does not know keeps the job; ``location_unclear`` flags those jobs.
+
+Still not handled: a place that is not in the table (small towns, spelled-out
+states), and a remote job tied to a country, such as "Remote - US", which is
+kept because it says remote.
 """
 
 from datetime import datetime, timedelta
@@ -13,6 +20,7 @@ from datetime import datetime, timedelta
 from pydantic import BaseModel
 
 from unghosted.core.shared.types import Job
+from unghosted.modules.jobs.regions import country_of, is_known, regions_of, split_location, wanted_regions
 
 _KNOWN_ENGAGEMENT = {"contract": "contract", "fulltime": "full-time", "parttime": "part-time"}
 
@@ -44,6 +52,37 @@ def _engagement_type(raw: str) -> str | None:
     return _KNOWN_ENGAGEMENT.get(key)
 
 
+_ANYWHERE = ("remote", "worldwide", "global", "anywhere")
+
+
+def _location_verdict(job: Job, criteria: Criteria) -> str:
+    """"keep", "drop" or "unclear" (kept because some part could not be judged)."""
+    if not criteria.regions or not job.locations:
+        return "keep"
+    places = [place.lower() for place in job.locations]
+    if any(word in p for p in places for word in _ANYWHERE):
+        return "keep"
+    regions = [region.lower() for region in criteria.regions]
+    if any(r in p for r in regions for p in places):
+        return "keep"
+    wanted = wanted_regions(criteria.regions)
+    countries = {country_of(r) for r in criteria.regions} - {None}
+    # An entry the table does not know can never justify a drop.
+    unknown = not all(is_known(r) for r in criteria.regions)
+    for place in job.locations:
+        for part in split_location(place):
+            found = regions_of(part)
+            if found & wanted or country_of(part) in countries:
+                return "keep"
+            unknown = unknown or not found
+    return "unclear" if unknown else "drop"
+
+
+def location_unclear(job: Job, criteria: Criteria) -> bool:
+    """True when the job is kept only because its location could not be judged."""
+    return _location_verdict(job, criteria) == "unclear"
+
+
 def reject_reason(job: Job, criteria: Criteria, now: datetime) -> str | None:
     """Return why the job should be dropped ("title", "engagement", "location",
     "age"), or None to keep it. Rules run in that order.
@@ -61,11 +100,8 @@ def reject_reason(job: Job, criteria: Criteria, now: datetime) -> str | None:
         if kind is not None and kind not in criteria.engagement:
             return "engagement"
 
-    if criteria.regions and job.locations:
-        places = [place.lower() for place in job.locations]
-        regions = [region.lower() for region in criteria.regions]
-        if not any("remote" in p or any(r in p for r in regions) for p in places):
-            return "location"
+    if _location_verdict(job, criteria) == "drop":
+        return "location"
 
     if criteria.max_age_days is not None and job.posted_at is not None:
         if job.posted_at < now - timedelta(days=criteria.max_age_days):

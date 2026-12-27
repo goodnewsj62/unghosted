@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from unghosted.core.shared.types import Job
-from unghosted.modules.jobs.filters import Criteria, filter_jobs, reject_reason
+from unghosted.modules.jobs.filters import Criteria, filter_jobs, location_unclear, reject_reason
 
 NOW = datetime(2026, 6, 30, 12, 0, tzinfo=timezone.utc)
 
@@ -100,6 +100,119 @@ def test_location_none_listed_keeps():
 
 def test_location_empty_regions_means_no_filter():
     assert reason(make(locations=["Paris"]), regions=[]) is None
+
+
+def test_location_city_kept_for_wanted_world_region():
+    assert reason(make(locations=["Berlin"]), regions=["Europe"]) is None
+    assert reason(make(locations=["Lisbon, Portugal"]), regions=["europe"]) is None
+
+
+def test_location_city_dropped_outside_wanted_region():
+    assert reason(make(locations=["Tokyo"]), regions=["Europe"]) == "location"
+
+
+def test_location_lagos_nigeria_kept_for_africa():
+    assert reason(make(locations=["Lagos, Nigeria"]), regions=["africa"]) is None
+
+
+def test_location_mixed_known_and_unknown_parts_keeps():
+    assert reason(make(locations=["Tokyo, Springfield"]), regions=["Europe"]) is None
+
+
+def test_location_unknown_place_keeps():
+    assert reason(make(locations=["Atlantis"]), regions=["Europe"]) is None
+
+
+@pytest.mark.parametrize("place", ["Worldwide", "Global", "Anywhere", "Remote"])
+def test_location_anywhere_words_keep(place):
+    assert reason(make(locations=[place]), regions=["Europe"]) is None
+
+
+def test_location_emea_and_apac():
+    assert reason(make(locations=["Dubai"]), regions=["EMEA"]) is None
+    assert reason(make(locations=["Nairobi"]), regions=["emea"]) is None
+    assert reason(make(locations=["Singapore"]), regions=["APAC"]) is None
+    assert reason(make(locations=["Toronto"]), regions=["EMEA"]) == "location"
+    assert reason(make(locations=["London"]), regions=["APAC"]) == "location"
+
+
+def test_location_city_or_country_criteria_still_matches_as_text():
+    assert reason(make(locations=["Berlin, Germany"]), regions=["berlin"]) is None
+    assert reason(make(locations=["Tokyo"]), regions=["japan", "tokyo"]) is None
+
+
+def test_location_multi_location_kept_if_any_in_wanted_region():
+    assert reason(make(locations=["Tokyo", "Madrid"]), regions=["Europe"]) is None
+    assert reason(make(locations=["Tokyo", "Seoul"]), regions=["Europe"]) == "location"
+
+
+def test_location_two_letter_code_is_unrecognized_so_keeps():
+    assert reason(make(locations=["Austin, TX, CA"]), regions=["Europe"]) is None
+
+
+@pytest.mark.parametrize(
+    "locations, wanted",
+    [
+        (["Lagos"], "nigeria"),
+        (["Berlin"], "germany"),
+        (["London"], "united kingdom"),
+        (["London"], "uk"),
+        (["London, United Kingdom"], "uk"),
+        (["London, United Kingdom"], "england"),
+        (["Scotland"], "great britain"),
+        (["New York"], "USA"),
+        (["United States"], "us"),
+        (["Dubai"], "UAE"),
+        (["Abu Dhabi, United Arab Emirates"], "uae"),
+    ],
+)
+def test_location_wanted_country_keeps_its_cities_and_aliases(locations, wanted):
+    assert reason(make(locations=locations), regions=[wanted]) is None
+    assert not unclear(make(locations=locations), regions=[wanted])
+
+
+def test_location_known_mismatch_still_drops_when_all_entries_known():
+    assert reason(make(locations=["Tokyo"]), regions=["Europe"]) == "location"
+    assert reason(make(locations=["Lagos"]), regions=["germany"]) == "location"
+    assert reason(make(locations=["Lagos"]), regions=["germany", "Europe"]) == "location"
+    assert reason(make(locations=["London"]), regions=["france"]) == "location"
+
+
+@pytest.mark.parametrize("locations, wanted", [(["Berlin"], "EU"), (["Cairo"], "north africa")])
+def test_location_unknown_criteria_entry_never_drops(locations, wanted):
+    job = make(locations=locations)
+    assert reason(job, regions=[wanted]) is None
+
+
+def test_location_unknown_criteria_entry_with_a_known_one_never_drops():
+    assert reason(make(locations=["Tokyo"]), regions=["Europe", "north africa"]) is None
+    assert unclear(make(locations=["Tokyo"]), regions=["Europe", "north africa"])
+    assert unclear(make(locations=["Cairo"]), regions=["north africa"])
+
+
+def test_location_unknown_criteria_entry_matched_is_not_unclear():
+    assert not unclear(make(locations=["Cairo, north africa"]), regions=["north africa"])
+    assert not unclear(make(locations=["Berlin"]), regions=["Europe", "north africa"])
+
+
+# location_unclear
+def unclear(job, **criteria):
+    return location_unclear(job, Criteria(**criteria))
+
+
+def test_unclear_true_when_kept_only_because_part_unknown():
+    assert unclear(make(locations=["Springfield"]), regions=["Europe"])
+    assert unclear(make(locations=["Tokyo, Springfield"]), regions=["Europe"])
+
+
+def test_unclear_false_when_matched_dropped_remote_or_nothing_to_judge():
+    assert not unclear(make(locations=["Berlin"]), regions=["Europe"])
+    assert not unclear(make(locations=["Tokyo"]), regions=["Europe"])
+    assert not unclear(make(locations=["Remote - US"]), regions=["Europe"])
+    assert not unclear(make(locations=["Worldwide"]), regions=["Europe"])
+    assert not unclear(make(locations=[]), regions=["Europe"])
+    assert not unclear(make(locations=["Springfield"]), regions=[])
+    assert not unclear(make(locations=["Springfield, Germany"]), regions=["germany"])
 
 
 # age
