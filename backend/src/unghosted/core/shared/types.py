@@ -34,6 +34,11 @@ class Job(BaseModel):
     # order they were first seen. Empty when nothing was merged.
     merged_ids: list[str] = Field(default_factory=list)
 
+    @property
+    def all_ids(self) -> list[str]:
+        """Every id this posting has had: its own first, then the merged ones."""
+        return list(dict.fromkeys([self.job_id, *self.merged_ids]))
+
     @field_validator("posted_at")
     @classmethod
     def in_utc(cls, value: datetime | None) -> datetime | None:

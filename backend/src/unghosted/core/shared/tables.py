@@ -76,7 +76,7 @@ class JobRow(Base):
             posted_at=job.posted_at,
             data=job.model_dump(mode="json"),
             ids=[JobIdRow(source=job.source, board=job.board, seen_id=i)
-                 for i in dict.fromkeys([job.job_id, *job.merged_ids])],
+                 for i in job.all_ids],
         )
 
     def to_job(self) -> Job:
