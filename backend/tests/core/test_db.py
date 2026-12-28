@@ -1,12 +1,12 @@
 from datetime import datetime, timedelta, timezone
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 
 from unghosted.core.shared.db import create_tables, make_engine, make_session_factory
 from unghosted.core.shared.tables import JobIdRow, JobRow, TaskRow
-from unghosted.core.shared.types import Job, Pay
+from unghosted.core.shared.types import Engagement, Job, Pay
 
 NOW = datetime(2026, 12, 27, 9, 30, tzinfo=timezone.utc)
 
@@ -79,10 +79,12 @@ def test_search_columns_match_the_job():
         session.add(JobRow.from_job(job, NOW))
         session.commit()
         found = session.scalars(
-            select(JobRow).where(JobRow.engagement == "Contract", JobRow.posted_at > NOW - timedelta(days=5))
+            select(JobRow).where(JobRow.engagement == Engagement.CONTRACT, JobRow.posted_at > NOW - timedelta(days=5))
         ).one()
-        assert (found.title, found.engagement, found.posted_at) == (job.title, job.engagement, job.posted_at)
-        assert session.scalars(select(JobRow).where(JobRow.engagement == "Full Time")).first() is None
+        assert (found.title, found.posted_at) == (job.title, job.posted_at)
+        assert found.engagement is Engagement.CONTRACT  # normalized; the raw "Contract" stays in data
+        assert found.data["engagement"] == "Contract"
+        assert session.scalars(select(JobRow).where(JobRow.engagement == Engagement.FULL_TIME)).first() is None
 
 
 def test_a_merged_id_finds_its_job():
@@ -112,3 +114,22 @@ def test_deleting_a_job_deletes_its_ids():
         session.delete(session.scalars(select(JobRow)).one())
         session.commit()
         assert session.scalars(select(JobIdRow)).first() is None
+
+
+def test_engagement_is_stored_as_its_value_and_unknown_is_null():
+    with open_db(":memory:")() as session:
+        session.add(JobRow.from_job(a_job("1").model_copy(update={"engagement": "Full Time", "merged_ids": []}), NOW))
+        session.add(JobRow.from_job(a_job("2").model_copy(update={"engagement": "Intern", "merged_ids": []}), NOW))
+        session.add(JobRow.from_job(a_job("3").model_copy(update={"engagement": None, "merged_ids": []}), NOW))
+        session.commit()
+        raw = dict(session.execute(text("select job_id, engagement from jobs")).all())
+        assert raw == {"1": "full-time", "2": None, "3": None}
+        assert session.scalars(select(JobRow).where(JobRow.job_id == "2")).one().data["engagement"] == "Intern"
+
+
+def test_unknown_engagement_is_refused_even_when_written_directly():
+    with open_db(":memory:")() as session:
+        session.add(JobRow(source="lever", board="acme", job_id="1", first_seen_at=NOW,
+                           title="t", engagement="bogus", data={}))
+        with pytest.raises(Exception, match="bogus"):
+            session.commit()

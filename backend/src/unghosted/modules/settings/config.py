@@ -9,9 +9,10 @@ from zoneinfo import ZoneInfo
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
+from unghosted.core.shared.types import Engagement
+
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Seniority = Literal["junior", "mid", "senior", "staff", "principal", "manager"]
-Engagement = Literal["contract", "full-time", "part-time"]
 
 
 class Strict(BaseModel):
@@ -91,7 +92,7 @@ def load(model: type[M], path: Path) -> M:
 
 def save(value: BaseModel, path: Path) -> None:
     """Replace the file in one step, readable only by its owner."""
-    text = yaml.safe_dump(value.model_dump(), sort_keys=False, allow_unicode=True)
+    text = yaml.safe_dump(value.model_dump(mode="json"), sort_keys=False, allow_unicode=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")  # created with mode 600
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:

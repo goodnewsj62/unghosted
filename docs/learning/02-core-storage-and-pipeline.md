@@ -97,17 +97,18 @@ So you must also be able to look up a stored job by the ids it absorbed. That me
 
 **What it does:** the user's preferences live in `modules/settings`. The filters live in `modules/jobs/filters.py` and take their own small object, `Criteria`. Modules may not import each other, so something outside both must translate. That something is a pipeline step (the architecture rule: the pipeline passes data between modules).
 
-**The planned filters API** (from the separate pull request; check the real names once it is merged):
+**The filters API** (merged; import it from `unghosted.modules.jobs`):
 - `Criteria` with fields `roles`, `engagement`, `regions` and `max_age_days`.
-- `reject_reason(job, criteria)` returns why one job is rejected, or nothing if it passes.
-- `filter_jobs(jobs, criteria)` returns the jobs that pass.
+- `reject_reason(job, criteria, now)` returns why one job is rejected, or nothing if it passes.
+- `filter_jobs(jobs, criteria, now)` returns the jobs that pass. `now` must have a timezone.
+- `location_unclear(job, criteria)` is a soft flag for jobs whose location could not be judged.
 
 **In and out:** in, a `Settings` object. Out, a `Criteria`.
 
 | Settings field | Criteria field | Notes |
 |---|---|---|
 | `roles` | `roles` | as is |
-| `engagement` | `engagement` | settings use `contract`, `full-time`, `part-time`. Jobs say `Full Time`, `Contract` and so on, differing by source. Find out which side owns the matching of those spellings, and write it down |
+| `engagement` | `engagement` | both use the `Engagement` enum from `core/shared/types.py` (`contract`, `full-time`, `part-time`). Sources spell it differently (`Full Time`); `Job.engagement_type` turns the listed text into the enum, so nobody else matches spellings. Nothing to translate here |
 | `target_regions` | `regions` | rename only |
 | `limits.max_posting_age_days` | `max_age_days` | rename only |
 

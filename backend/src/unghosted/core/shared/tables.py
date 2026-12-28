@@ -7,10 +7,10 @@ Only the discovery step (pipeline) writes to it.
 
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text, TypeDecorator, UniqueConstraint
+from sqlalchemy import JSON, DateTime, Enum, ForeignKey, Integer, String, Text, TypeDecorator, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
-from .types import Job
+from .types import Engagement, Job
 
 
 class UTCDateTime(TypeDecorator):
@@ -57,7 +57,18 @@ class JobRow(Base):
     job_id: Mapped[str] = mapped_column(String(128))
     first_seen_at: Mapped[datetime] = mapped_column(UTCDateTime)
     title: Mapped[str] = mapped_column(Text)
-    engagement: Mapped[str | None] = mapped_column(String(64), index=True)  # as listed
+    # Our kind of engagement (None if unlisted or unknown). The wording as listed
+    # is kept in `data`. Stored as the values, such as "full-time".
+    engagement: Mapped[Engagement | None] = mapped_column(
+        Enum(
+            Engagement,
+            native_enum=False,
+            length=16,
+            values_callable=lambda e: [m.value for m in e],
+            validate_strings=True,  # a string that is not one of our kinds is refused
+        ),
+        index=True,
+    )
     posted_at: Mapped[datetime | None] = mapped_column(UTCDateTime, index=True)
     # Job.model_dump(mode="json"); rebuild with Job.model_validate(row.data).
     data: Mapped[dict] = mapped_column(JSON)
@@ -72,7 +83,7 @@ class JobRow(Base):
             job_id=job.job_id,
             first_seen_at=first_seen_at,
             title=job.title,
-            engagement=job.engagement,
+            engagement=job.engagement_type,
             posted_at=job.posted_at,
             data=job.model_dump(mode="json"),
             ids=[JobIdRow(source=job.source, board=job.board, seen_id=i)
