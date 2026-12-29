@@ -38,6 +38,7 @@ class Limits(Strict):
     max_posting_age_days: int = Field(default=45, gt=0)
     new_matches_per_day: int = Field(default=20, gt=0)
     new_contacts_per_day: int = Field(default=10, ge=0)
+    http_timeout_seconds: float = Field(default=30, gt=0)  # for each request to a job board
 
 
 class Settings(Strict):
