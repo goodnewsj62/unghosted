@@ -1,4 +1,4 @@
-"""Command line: `unghosted setup`, `unghosted check` and `unghosted discover`."""
+"""Command line: `unghosted setup`, `unghosted check`, `unghosted discover` and `unghosted worker`."""
 
 import argparse
 import logging
@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .core.pipeline.steps.discover import run_discover
+from .core.pipeline.worker import run_worker
 from .modules.settings import check, setup
 
 
@@ -20,13 +21,17 @@ def find_root(start: Path) -> Path | None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(prog="unghosted")
-    parser.add_argument("command", choices=["setup", "check", "discover"])
+    parser.add_argument("command", choices=["setup", "check", "discover", "worker"])
     args = parser.parse_args()
     root = find_root(Path.cwd())
     if root is None:
         print("Run this from inside the unghosted project folder.", file=sys.stderr)
         return 2
     try:
+        if args.command == "worker":
+            logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+            run_worker(root)
+            return 0
         if args.command == "discover":
             logging.basicConfig(level=logging.INFO, format="%(message)s")
             result = run_discover(root, datetime.now(timezone.utc))

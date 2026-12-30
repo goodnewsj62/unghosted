@@ -41,6 +41,13 @@ class Limits(Strict):
     http_timeout_seconds: float = Field(default=30, gt=0)  # for each request to a job board
 
 
+class Schedule(Strict):
+    """When the worker runs the daily discovery. The time is in the user's own time zone (Facts)."""
+
+    daily_at: str = Field(default="07:00", pattern=r"^([01]\d|2[0-3]):[0-5]\d$")  # 24-hour HH:MM
+    poll_seconds: float = Field(default=5, gt=0)  # how long the worker waits when nothing is due
+
+
 class Settings(Strict):
     """Preferences. Stored in private/settings.yaml."""
 
@@ -51,6 +58,7 @@ class Settings(Strict):
     target_regions: list[Text] = Field(min_length=1)
     budget: Budget
     limits: Limits = Field(default_factory=Limits)
+    schedule: Schedule = Field(default_factory=Schedule)
     # Relative to the project folder; an absolute path also works.
     database_path: Text = "private/data/unghosted.db"
 

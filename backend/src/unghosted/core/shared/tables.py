@@ -6,6 +6,7 @@ Only the discovery step (pipeline) writes to it.
 """
 
 from datetime import datetime, timezone
+from enum import StrEnum
 
 from sqlalchemy import JSON, DateTime, Enum, ForeignKey, Integer, String, Text, TypeDecorator, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -32,6 +33,13 @@ class UTCDateTime(TypeDecorator):
 
     def process_result_value(self, value: datetime | None, dialect):
         return value.replace(tzinfo=timezone.utc) if value else None
+
+
+class TaskState(StrEnum):
+    QUEUED = "queued"
+    RUNNING = "running"
+    DONE = "done"
+    FAILED = "failed"
 
 
 class Base(DeclarativeBase):
@@ -111,7 +119,7 @@ class JobIdRow(Base):
 
 
 class TaskRow(Base):
-    """One piece of work for the worker. States: queued, running, done, failed."""
+    """One piece of work for the worker."""
 
     __tablename__ = "tasks"
 
@@ -119,7 +127,12 @@ class TaskRow(Base):
     kind: Mapped[str] = mapped_column(String(64))  # such as "discover"
     payload: Mapped[dict] = mapped_column(JSON, default=dict)
     run_at: Mapped[datetime] = mapped_column(UTCDateTime, index=True)
-    state: Mapped[str] = mapped_column(String(16), default="queued", index=True)
+    state: Mapped[TaskState] = mapped_column(
+        Enum(TaskState, native_enum=False, length=16, values_callable=lambda e: [m.value for m in e],
+             validate_strings=True),
+        default=TaskState.QUEUED,
+        index=True,
+    )
     attempts: Mapped[int] = mapped_column(Integer, default=0)
     error: Mapped[str | None] = mapped_column(Text, default=None)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime)

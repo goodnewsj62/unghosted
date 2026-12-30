@@ -46,3 +46,13 @@ def test_database_defaults_to_private_data(tmp_path):
     assert Settings.model_validate(bare).database_file(tmp_path) == tmp_path / "private/data/unghosted.db"
     custom = Settings.model_validate({**bare, "database_path": "/elsewhere/x.db"})
     assert custom.database_file(tmp_path) == Path("/elsewhere/x.db")
+
+
+def test_schedule_defaults_and_validation():
+    settings = load(Settings, EXAMPLES / "settings.yaml")
+    assert settings.schedule.daily_at == "07:00"
+    bare = settings.model_dump(exclude={"schedule"})
+    assert Settings.model_validate(bare).schedule.poll_seconds == 5
+    for bad in ("7:00", "25:00", "07:60", "noon"):
+        with pytest.raises(ValidationError):
+            Settings.model_validate({**bare, "schedule": {"daily_at": bad}})
