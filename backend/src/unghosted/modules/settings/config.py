@@ -9,9 +9,10 @@ from zoneinfo import ZoneInfo
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
+from unghosted.core.shared.types import Engagement
+
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Seniority = Literal["junior", "mid", "senior", "staff", "principal", "manager"]
-Engagement = Literal["contract", "full-time", "part-time"]
 
 
 class Strict(BaseModel):
@@ -37,6 +38,14 @@ class Limits(Strict):
     max_posting_age_days: int = Field(default=45, gt=0)
     new_matches_per_day: int = Field(default=20, gt=0)
     new_contacts_per_day: int = Field(default=10, ge=0)
+    http_timeout_seconds: float = Field(default=30, gt=0)  # for each request to a job board
+
+
+class Schedule(Strict):
+    """When the worker runs the daily discovery. The time is in the user's own time zone (Facts)."""
+
+    daily_at: str = Field(default="07:00", pattern=r"^([01]\d|2[0-3]):[0-5]\d$")  # 24-hour HH:MM
+    poll_seconds: float = Field(default=5, gt=0)  # how long the worker waits when nothing is due
 
 
 class Settings(Strict):
@@ -49,6 +58,13 @@ class Settings(Strict):
     target_regions: list[Text] = Field(min_length=1)
     budget: Budget
     limits: Limits = Field(default_factory=Limits)
+    schedule: Schedule = Field(default_factory=Schedule)
+    # Relative to the project folder; an absolute path also works.
+    database_path: Text = "private/data/unghosted.db"
+
+    def database_file(self, root: Path) -> Path:
+        """Where the database file lives. `root` is the project folder."""
+        return root / self.database_path
 
 
 class Facts(Strict):
@@ -85,7 +101,7 @@ def load(model: type[M], path: Path) -> M:
 
 def save(value: BaseModel, path: Path) -> None:
     """Replace the file in one step, readable only by its owner."""
-    text = yaml.safe_dump(value.model_dump(), sort_keys=False, allow_unicode=True)
+    text = yaml.safe_dump(value.model_dump(mode="json"), sort_keys=False, allow_unicode=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")  # created with mode 600
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:

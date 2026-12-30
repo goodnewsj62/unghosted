@@ -19,17 +19,14 @@ from datetime import datetime, timedelta
 
 from pydantic import BaseModel
 
-from unghosted.core.shared.types import Job
+from unghosted.core.shared.types import Engagement, Job
 from unghosted.modules.jobs.regions import country_of, is_known, regions_of, split_location, wanted_regions
-
-_KNOWN_ENGAGEMENT = {"contract": "contract", "fulltime": "full-time", "parttime": "part-time"}
-
 
 class Criteria(BaseModel):
     """What to keep. An empty list, or no max age, means no filter for that rule."""
 
     roles: list[str] = []
-    engagement: list[str] = []  # "contract", "full-time", "part-time"
+    engagement: list[Engagement] = []
     regions: list[str] = []
     max_age_days: int | None = None  # None means no age filter
 
@@ -45,11 +42,6 @@ def _title_matches(title: str, roles: list[str]) -> bool:
         if role in title or all(word in title for word in role.split()):
             return True
     return False
-
-
-def _engagement_type(raw: str) -> str | None:
-    key = "".join(ch for ch in raw.lower() if ch not in " -_\t\n")
-    return _KNOWN_ENGAGEMENT.get(key)
 
 
 _ANYWHERE = ("remote", "worldwide", "global", "anywhere")
@@ -95,10 +87,9 @@ def reject_reason(job: Job, criteria: Criteria, now: datetime) -> str | None:
     if criteria.roles and not _title_matches(job.title, criteria.roles):
         return "title"
 
-    if criteria.engagement and job.engagement is not None:
-        kind = _engagement_type(job.engagement)
-        if kind is not None and kind not in criteria.engagement:
-            return "engagement"
+    kind = job.engagement_type
+    if criteria.engagement and kind is not None and kind not in criteria.engagement:
+        return "engagement"
 
     if _location_verdict(job, criteria) == "drop":
         return "location"

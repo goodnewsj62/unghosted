@@ -11,3 +11,8 @@ limits:
   max_posting_age_days: 45
   new_matches_per_day: 20
   new_contacts_per_day: 10
+  http_timeout_seconds: 30
+schedule:
+  daily_at: "07:00"                 # discovery runs once a day, in your time zone
+  poll_seconds: 5                   # how often the worker looks for due work
+database_path: private/data/unghosted.db   # relative to the project folder
